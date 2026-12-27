@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Молочная ферма и мороженое</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #e8f5e9;
+      color: #1b3b2b;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 10px;
+      overflow-x: hidden;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      background: #fff;
+      padding: 10px 14px;
+      border-radius: 16px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .stat-box { display: flex; flex-direction: column; align-items: center; }
+    .stat-label { font-size: 11px; color: #688675; font-weight: 500; }
+    .farm-wrapper {
+      background: #fff;
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+      margin-bottom: 10px;
+    }
+    .farm-top-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .satiety-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .satiety-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #4caf50;
+      transition: width 0.3s, background 0.3s;
+    }
+    #farm-field {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      background: radial-gradient(circle at 50% 45%, #8bc34a 0%, #689f38 100%);
+      border: 4px solid #6d4c41;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .entity {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: left 0.08s linear, top 0.08s linear;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.28));
+    }
+    .floating-text {
+      position: absolute;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+      pointer-events: none;
+      animation: floatUp 1s ease-out forwards;
+      z-index: 40;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -32px); }
+    }
+    .prompt-box {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.97);
+      padding: 8px 12px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 35;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #barn-prompt { top: 12px; }
+    #jeep-prompt { bottom: 12px; }
+    .btn-small {
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-yes { background: #43a047; color: #fff; }
+    .btn-no { background: #e0e0e0; color: #333; }
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 10px;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(2, 44px);
+      gap: 4px;
+    }
+    .dpad button {
+      background: #f1f8e9;
+      border: 2px solid #aed581;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #33691e;
+      cursor: pointer;
+    }
+    .dpad button:active { background: #c5e1a5; }
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+    .farm-actions {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .backpack-info {
+      background: #e3f2fd;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0d47a1;
+      text-align: center;
+    }
+    .btn-primary {
+      background: #2e7d32;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { background: #a5d6a7; cursor: not-allowed; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: #fff;
+      font-weight: 700;
+      color: #4e6e5d;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .tab-btn.active { background: #2e7d32; color: #fff; }
+    .tab-content { display: none; flex-direction: column; gap: 8px; }
+    .tab-content.active { display: flex; }
+    .card {
+      background: #fff;
+      padding: 12px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .card-info h4 { font-size: 15px; margin-bottom: 3px; }
+    .card-info p { font-size: 12px; color: #607d8b; }
+    .btn-action {
+      background: #ff9800;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-action:disabled { background: #cfd8dc; color: #78909c; }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .catalog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 62vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="stat-box">
+      <span class="stat-label">Монеты</span>
+      <span id="ui-coins">50 🪙</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Рюкзак молока</span>
+      <span id="ui-milk">0.0 / 10 л</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Стадо</span>
+      <span id="ui-cows">1 / 3</span>
+    </div>
+  </div>
+
+  <div class="farm-wrapper">
+    <div class="farm-top-info">
+      <span>Загон фермера</span>
+      <span id="ui-yield">Удой: +0.6 л/сек</span>
+    </div>
+    <div class="farm-top-info" style="font-size: 12px; color: #558b2f;">
+      <span>Сытость стада (сено): <b id="ui-satiety-text">100%</b></span>
+      <span>Джип с товарами у амбара</span>
+    </div>
+    <div class="satiety-bar-bg">
+      <div id="ui-satiety-bar" class="satiety-bar-fill"></div>
+    </div>
+
+    <div id="farm-field">
+      <div id="barn-prompt" class="prompt-box">
+        <span>Войти в амбар за сеном?</span>
+        <button class="btn-small btn-yes" onclick="openBarnModal()">Да</button>
+        <button class="btn-small btn-no" onclick="dismissBarnPrompt()">Нет</button>
+      </div>
+      <div id="jeep-prompt" class="prompt-box">
+        <span>Открыть каталог товаров?</span>
+        <button class="btn-small btn-yes" onclick="openShopModal()">Да</button>
+        <button class="btn-small btn-no" onclick="dismissJeepPrompt()">Нет</button>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="dpad">
+        <button class="dpad-up" onpointerdown="setMove(0,-1)" onpointerup="setMove(0,0)" onpointerleave="setMove(0,0)">▲</button>
+        <button class="dpad-left" onpointerdown="setMove(-1,0)" onpointerup="setMove(0,0)" onpointerleave="setMove(0,0)">◀</button>
+        <button class="dpad-down" onpointerdown="setMove(0,1)" onpointerup="setMove(0,0)" onpointerleave="setMove(0,0)">▼</button>
+        <button class="dpad-right" onpointerdown="setMove(1,0)" onpointerup="setMove(0,0)" onpointerleave="setMove(0,0)">▶</button>
+      </div>
+      <div class="farm-actions">
+        <div class="backpack-info" id="ui-backpack-pct">Рюкзак: 0%</div>
+        <button class="btn-primary" id="btn-buy-cow" onclick="buyCow()">+ Купить корову (60 🪙)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('icecream', this)">Мороженое</button>
+    <button class="tab-btn" onclick="switchTab('shop', this)">Лавка</button>
+    <button class="tab-btn" onclick="switchTab('upgrades', this)">Прокачка</button>
+  </div>
+
+  <div id="tab-icecream" class="tab-content active"></div>
+  <div id="tab-shop" class="tab-content"></div>
+  <div id="tab-upgrades" class="tab-content"></div>
+
+  <!-- Амбар -->
+  <div class="modal-overlay" id="barn-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Амбар и джип с сеном</h3>
+        <button class="btn-small btn-no" onclick="closeBarnModal()">Выйти</button>
+      </div>
+      <p style="font-size: 13px; margin-bottom: 12px; color: #546e7a;">
+        Сытость стада: <b id="modal-satiety">100%</b>. При сытости ниже 35% коровы дают в 3 раза меньше молока!
+      </p>
+      <div class="card" style="margin-bottom: 8px; background: #f9fbe7;">
+        <div class="card-info">
+          <h4>Охапка свежего сена (+40%)</h4>
+          <p>Из кузова джипа для буренок</p>
+        </div>
+        <button class="btn-action" onclick="buyHay(40, 15)">15 🪙</button>
+      </div>
+      <div class="card" style="background: #f9fbe7;">
+        <div class="card-info">
+          <h4>Полный стог сена (+100%)</h4>
+          <p>Полная сытость и максимум молока</p>
+        </div>
+        <button class="btn-action" onclick="buyHay(100, 30)">30 🪙</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Каталог товаров для фермы -->
+  <div class="modal-overlay" id="shop-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Каталог товаров для фермы</h3>
+        <button class="btn-small btn-no" onclick="closeShopModal()">Выйти</button>
+      </div>
+      <p style="font-size: 13px; margin-bottom: 12px; color: #546e7a;">
+        Бытовые товары для фермы. Каждый уровень даёт постоянный бонус.
+      </p>
+      <div id="shop-catalog" class="catalog-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = 'dairy_farm_save_main';
+
+    const DEFAULT_STATE = {
+      coins: 50,
+      milk: 0,
+      cowsCount: 1,
+      satiety: 100,
+      bagLevel: 1,
+      iceLevel: 1,
+      penLevel: 1,
+      unlockedRecipes: ['classic'],
+      stock: { classic: 0, creme: 0, choco: 0, berry: 0 },
+      shop: { drinker: 0, feeder: 0, bedding: 0, ventilator: 0 },
+      lastSaved: Date.now()
+    };
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          unlockedRecipes: Array.isArray(parsed.unlockedRecipes) ? parsed.unlockedRecipes : ['classic'],
+          stock: { ...DEFAULT_STATE.stock, ...(parsed.stock || {}) },
+          shop: { ...DEFAULT_STATE.shop, ...(parsed.shop || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadGame();
+
+    function saveGame() {
+      state.lastSaved = Date.now();
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    const RECIPES = [
+      { id: 'classic', name: 'Классический пломбир', milkCost: 3, price: 18, unlockCost: 0 },
+      { id: 'creme', name: 'Крем-брюле', milkCost: 5, price: 34, unlockCost: 90 },
+      { id: 'choco', name: 'Шоколадный пломбир', milkCost: 7, price: 52, unlockCost: 220 },
+      { id: 'berry', name: 'Клубничное со сливками', milkCost: 10, price: 80, unlockCost: 450 }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'drinker',    name: 'Автопоилка',           desc: '+10% к удою за уровень',                       baseCost: 80,  maxLevel: 5 },
+      { id: 'feeder',     name: 'Кормушка-автомат',      desc: 'Сено расходуется на 15% медленнее за ур.',     baseCost: 100, maxLevel: 5 },
+      { id: 'bedding',    name: 'Мягкая подстилка',      desc: '+15% молока в ведре за уровень',               baseCost: 120, maxLevel: 5 },
+      { id: 'ventilator', name: 'Вентилятор в загоне',   desc: 'Коровы дают вёдра на 8% чаще за уровень',      baseCost: 150, maxLevel: 5 }
+    ];
+
+    const SVG_BARN = `
+      <svg width="132" height="116" viewBox="0 0 132 116">
+        <rect x="92" y="24" width="28" height="82" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/>
+        <path d="M92,24 Q106,4 120,24 Z" fill="#90a4ae" stroke="#455a64" stroke-width="2"/>
+        <line x1="92" y1="44" x2="120" y2="44" stroke="#607d8b" stroke-width="1.5"/>
+        <line x1="92" y1="64" x2="120" y2="64" stroke="#607d8b" stroke-width="1.5"/>
+        <line x1="92" y1="84" x2="120" y2="84" stroke="#607d8b" stroke-width="1.5"/>
+        <polygon points="52,8 8,46 96,46" fill="#b71c1c" stroke="#4a0007" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="52,13 15,44 89,44" fill="#d32f2f"/>
+        <rect x="16" y="46" width="72" height="60" fill="#c62828" stroke="#4a0007" stroke-width="2.5"/>
+        <line x1="28" y1="46" x2="28" y2="106" stroke="#8e0000" stroke-width="1.5"/>
+        <line x1="76" y1="46" x2="76" y2="106" stroke="#8e0000" stroke-width="1.5"/>
+        <rect x="42" y="24" width="20" height="16" rx="2" fill="#fdd835" stroke="#4a0007" stroke-width="2"/>
+        <line x1="52" y1="24" x2="52" y2="40" stroke="#4a0007" stroke-width="1.5"/>
+        <rect x="34" y="64" width="36" height="42" fill="#4e342e" stroke="#260e04" stroke-width="2"/>
+        <line x1="34" y1="64" x2="70" y2="106" stroke="#d7ccc8" stroke-width="2.5"/>
+        <line x1="70" y1="64" x2="34" y2="106" stroke="#d7ccc8" stroke-width="2.5"/>
+        <rect x="12" y="104" width="112" height="6" rx="2" fill="#5d4037"/>
+      </svg>`;
+
+    const SVG_JEEP_HAY = `
+      <svg width="126" height="76" viewBox="0 0 126 76">
+        <path d="M10,32 Q32,6 60,32 Z" fill="#fbc02d" stroke="#e65100" stroke-width="2"/>
+        <path d="M18,32 Q35,13 54,32 Z" fill="#ffee58"/>
+        <line x1="22" y1="20" x2="34" y2="28" stroke="#ef6c00" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="44" y1="18" x2="34" y2="27" stroke="#ef6c00" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="29" y1="14" x2="29" y2="25" stroke="#ef6c00" stroke-width="1.5" stroke-linecap="round"/>
+        <rect x="8" y="30" width="52" height="22" rx="3" fill="#2e7d32" stroke="#1b5e20" stroke-width="2.2"/>
+        <line x1="24" y1="30" x2="24" y2="52" stroke="#1b5e20" stroke-width="1.8"/>
+        <line x1="42" y1="30" x2="42" y2="52" stroke="#1b5e20" stroke-width="1.8"/>
+        <path d="M60,14 L92,14 L104,30 L118,33 L118,52 L60,52 Z" fill="#388e3c" stroke="#1b5e20" stroke-width="2.2" stroke-linejoin="round"/>
+        <line x1="64" y1="11" x2="90" y2="11" stroke="#263238" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="66,18 89,18 98,30 66,30" fill="#b3e5fc" stroke="#1b5e20" stroke-width="1.8"/>
+        <line x1="72" y1="20" x2="68" y2="28" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+        <rect x="70" y="34" width="8" height="3" rx="1" fill="#263238"/>
+        <rect x="115" y="35" width="5" height="8" rx="1" fill="#fff59d" stroke="#f57f17" stroke-width="1"/>
+        <rect x="4" y="49" width="118" height="6" rx="3" fill="#263238"/>
+        <circle cx="30" cy="58" r="13" fill="#212121" stroke="#000" stroke-width="2"/>
+        <circle cx="30" cy="58" r="6" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5"/>
+        <circle cx="30" cy="58" r="2.2" fill="#263238"/>
+        <circle cx="94" cy="58" r="13" fill="#212121" stroke="#000" stroke-width="2"/>
+        <circle cx="94" cy="58" r="6" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5"/>
+        <circle cx="94" cy="58" r="2.2" fill="#263238"/>
+      </svg>`;
+
+    const SVG_MILK_BUCKET = `
+      <svg width="38" height="42" viewBox="0 0 38 42">
+        <path d="M8,14 Q19,1 30,14" fill="none" stroke="#455a64" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="8" cy="14" r="2" fill="#37474f"/>
+        <circle cx="30" cy="14" r="2" fill="#37474f"/>
+        <polygon points="8,14 30,14 27,37 11,37" fill="#cfd8dc" stroke="#37474f" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="11,16 16,16 14,35 12,35" fill="#eceff1"/>
+        <ellipse cx="19" cy="14" rx="11" ry="3.6" fill="#ffffff" stroke="#37474f" stroke-width="1.8"/>
+        <line x1="9.5" y1="23" x2="28.5" y2="23" stroke="#78909c" stroke-width="1.6"/>
+        <line x1="10.2" y1="30" x2="27.8" y2="30" stroke="#78909c" stroke-width="1.6"/>
+      </svg>`;
+
+    function getCowSVG(happy) {
+      const mouth = happy
+        ? `<path d="M18,41 Q23,46 28,41" fill="none" stroke="#4e342e" stroke-width="2" stroke-linecap="round"/>`
+        : `<path d="M18,44 Q23,39 28,44" fill="none" stroke="#4e342e" stroke-width="2" stroke-linecap="round"/>`;
+      return `
+        <svg width="74" height="62" viewBox="0 0 74 62">
+          <path d="M62,26 Q71,32 68,44" fill="none" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="68" cy="45" rx="3" ry="4.5" fill="#3e2723"/>
+          <ellipse cx="46" cy="45" rx="7.5" ry="5" fill="#f48fb1" stroke="#ad1457" stroke-width="1.5"/>
+          <line x1="43" y1="49" x2="43" y2="52" stroke="#ad1457" stroke-width="2" stroke-linecap="round"/>
+          <line x1="49" y1="49" x2="49" y2="52" stroke="#ad1457" stroke-width="2" stroke-linecap="round"/>
+          <rect x="24" y="42" width="5.5" height="15" rx="2" fill="#fff" stroke="#3e2723" stroke-width="2"/>
+          <rect x="24" y="53" width="5.5" height="4" fill="#3e2723"/>
+          <rect x="33" y="42" width="5.5" height="15" rx="2" fill="#fff" stroke="#3e2723" stroke-width="2"/>
+          <rect x="33" y="53" width="5.5" height="4" fill="#3e2723"/>
+          <rect x="50" y="42" width="5.5" height="15" rx="2" fill="#fff" stroke="#3e2723" stroke-width="2"/>
+          <rect x="50" y="53" width="5.5" height="4" fill="#3e2723"/>
+          <rect x="57" y="42" width="5.5" height="15" rx="2" fill="#fff" stroke="#3e2723" stroke-width="2"/>
+          <rect x="57" y="53" width="5.5" height="4" fill="#3e2723"/>
+          <rect x="20" y="18" width="44" height="27" rx="12" fill="#ffffff" stroke="#3e2723" stroke-width="2.3"/>
+          <ellipse cx="38" cy="27" rx="6.5" ry="5" fill="#3e2723"/>
+          <ellipse cx="53" cy="31" rx="5.5" ry="6" fill="#3e2723"/>
+          <circle cx="46" cy="22" r="3" fill="#3e2723"/>
+          <path d="M23,20 Q28,34 22,43" fill="none" stroke="#d32f2f" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M21,43 L28,43 L30,50 L19,50 Z" fill="#ffd54f" stroke="#e65100" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="24.5" cy="51" r="2" fill="#e65100"/>
+          <path d="M14,15 Q8,7 13,4 Q17,8 18,15 Z" fill="#ffe082" stroke="#5d4037" stroke-width="1.8"/>
+          <path d="M32,15 Q38,7 33,4 Q29,8 28,15 Z" fill="#ffe082" stroke="#5d4037" stroke-width="1.8"/>
+          <ellipse cx="9" cy="21" rx="5.5" ry="3" transform="rotate(-20 9 21)" fill="#fff" stroke="#3e2723" stroke-width="1.8"/>
+          <ellipse cx="37" cy="21" rx="5.5" ry="3" transform="rotate(20 37 21)" fill="#fff" stroke="#3e2723" stroke-width="1.8"/>
+          <rect x="10" y="14" width="26" height="32" rx="11" fill="#ffffff" stroke="#3e2723" stroke-width="2.3"/>
+          <path d="M19,14 Q23,19 27,14" fill="none" stroke="#3e2723" stroke-width="1.8"/>
+          <ellipse cx="23" cy="38" rx="11" ry="7" fill="#f8bbd0" stroke="#3e2723" stroke-width="1.8"/>
+          <circle cx="19" cy="36" r="1.8" fill="#4e342e"/>
+          <circle cx="27" cy="36" r="1.8" fill="#4e342e"/>
+          <circle cx="17" cy="25" r="2.6" fill="#1a1a1a"/>
+          <circle cx="16.2" cy="24.2" r="0.9" fill="#ffffff"/>
+          <circle cx="29" cy="25" r="2.6" fill="#1a1a1a"/>
+          <circle cx="28.2" cy="24.2" r="0.9" fill="#ffffff"/>
+          ${mouth}
+        </svg>`;
+    }
+
+    const SVG_FARMER = `
+      <svg width="56" height="70" viewBox="0 0 56 70">
+        <ellipse cx="28" cy="14" rx="21" ry="5.5" fill="#fbc02d" stroke="#e65100" stroke-width="2"/>
+        <path d="M16,14 Q28,1 40,14 Z" fill="#fdd835" stroke="#e65100" stroke-width="2"/>
+        <rect x="17" y="11" width="22" height="3" fill="#d32f2f"/>
+        <circle cx="17" cy="23" r="3" fill="#ffcc80" stroke="#5d4037" stroke-width="1.5"/>
+        <circle cx="39" cy="23" r="3" fill="#ffcc80" stroke="#5d4037" stroke-width="1.5"/>
+        <circle cx="28" cy="23" r="10.5" fill="#ffe0b2" stroke="#5d4037" stroke-width="2"/>
+        <line x1="22" y1="19" x2="26" y2="19" stroke="#5d4037" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="30" y1="19" x2="34" y2="19" stroke="#5d4037" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="24" cy="22" r="1.8" fill="#1a1a1a"/>
+        <circle cx="32" cy="22" r="1.8" fill="#1a1a1a"/>
+        <path d="M24,27.5 Q28,31 32,27.5" fill="none" stroke="#5d4037" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="10" y="34" width="36" height="16" rx="6" fill="#e53935" stroke="#8e0000" stroke-width="2"/>
+        <circle cx="11" cy="49" r="3.2" fill="#ffe0b2" stroke="#5d4037" stroke-width="1.5"/>
+        <circle cx="45" cy="49" r="3.2" fill="#ffe0b2" stroke="#5d4037" stroke-width="1.5"/>
+        <rect x="17" y="34" width="22" height="22" rx="4" fill="#1976d2" stroke="#0d47a1" stroke-width="2"/>
+        <line x1="20" y1="34" x2="20" y2="41" stroke="#1565c0" stroke-width="3.5"/>
+        <line x1="36" y1="34" x2="36" y2="41" stroke="#1565c0" stroke-width="3.5"/>
+        <circle cx="20" cy="41" r="1.6" fill="#ffd54f"/>
+        <circle cx="36" cy="41" r="1.6" fill="#ffd54f"/>
+        <rect x="19" y="55" width="7" height="10" fill="#1565c0" stroke="#0d47a1" stroke-width="1.8"/>
+        <rect x="30" y="55" width="7" height="10" fill="#1565c0" stroke="#0d47a1" stroke-width="1.8"/>
+        <rect x="17" y="63" width="10" height="5" rx="2" fill="#4e342e" stroke="#260e04" stroke-width="1.5"/>
+        <rect x="29" y="63" width="10" height="5" rx="2" fill="#4e342e" stroke="#260e04" stroke-width="1.5"/>
+      </svg>`;
+
+    function getMaxMilk() { return state.bagLevel * 10; }
+    function getBottleSize() { return state.bagLevel * 1; }
+    function getMaxCows() { return state.penLevel * 3; }
+    function getIceMultiplier() { return 1 + (state.iceLevel - 1) * 0.25; }
+    function getCowCost() { return Math.floor(60 * Math.pow(1.45, state.cowsCount - 1)); }
+    function getMilkYieldPerSec() {
+      const satietyMult = state.satiety >= 35 ? 1 : 0.33;
+      const shopMult = 1 + 0.1 * (state.shop.drinker || 0);
+      return +(state.cowsCount * 0.6 * satietyMult * shopMult).toFixed(1);
+    }
+
+    const field = document.getElementById('farm-field');
+    const barnPos = { x: 46, y: 34 };
+    const jeepPos = { x: 79, y: 38 };
+    let farmer = { x: 25, y: 70, vx: 0, vy: 0, facing: 1 };
+    let cows = [];
+    let buckets = [];
+    let barnPromptDismissed = false;
+    let jeepPromptDismissed = false;
+    let lastFullWarn = 0;
+
+    function initFieldObjects() {
+      const barnEl = document.createElement('div');
+      barnEl.className = 'entity';
+      barnEl.style.left = barnPos.x + '%';
+      barnEl.style.top = barnPos.y + '%';
+      barnEl.style.zIndex = 5;
+      barnEl.innerHTML = SVG_BARN;
+      field.appendChild(barnEl);
+
+      const jeepEl = document.createElement('div');
+      jeepEl.className = 'entity';
+      jeepEl.style.left = jeepPos.x + '%';
+      jeepEl.style.top = jeepPos.y + '%';
+      jeepEl.style.zIndex = 6;
+      jeepEl.innerHTML = SVG_JEEP_HAY;
+      field.appendChild(jeepEl);
+
+      const farmerEl = document.createElement('div');
+      farmerEl.id = 'farmer-entity';
+      farmerEl.className = 'entity';
+      farmerEl.style.zIndex = 18;
+      farmerEl.innerHTML = SVG_FARMER;
+      field.appendChild(farmerEl);
+
+      syncCowsOnField();
+    }
+
+    function syncCowsOnField() {
+      while (cows.length < state.cowsCount) {
+        const el = document.createElement('div');
+        el.className = 'entity';
+        el.style.zIndex = 12;
+        field.appendChild(el);
+        cows.push({
+          x: 16 + Math.random() * 68,
+          y: 25 + Math.random() * 60,
+          tx: 18 + Math.random() * 64,
+          ty: 25 + Math.random() * 60,
+          facing: 1,
+          el
+        });
+      }
+      cows.forEach(c => c.el.innerHTML = getCowSVG(state.satiety >= 35));
+    }
+
+    function spawnFloatingText(xPct, yPct, text, color = '#fff') {
+      const el = document.createElement('div');
+      el.className = 'floating-text';
+      el.style.left = xPct + '%';
+      el.style.top = yPct + '%';
+      el.style.color = color;
+      el.textContent = text;
+      field.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+
+    function spawnMilkBucket(cow) {
+      const maxBucketsOnField = 4 + state.cowsCount * 3;
+      if (buckets.length >= maxBucketsOnField) return;
+
+      const el = document.createElement('div');
+      el.className = 'entity';
+      el.style.zIndex = 9;
+      el.innerHTML = SVG_MILK_BUCKET;
+      const bx = Math.min(91, Math.max(9, cow.x + (Math.random() * 14 - 7)));
+      const by = Math.min(90, Math.max(18, cow.y + 7));
+      el.style.left = bx + '%';
+      el.style.top = by + '%';
+      field.appendChild(el);
+
+      const satietyMult = state.satiety >= 35 ? 1 : 0.35;
+      const bedMult = 1 + 0.15 * (state.shop.bedding || 0);
+      const amount = +(1.2 * satietyMult * bedMult).toFixed(1);
+      buckets.push({ x: bx, y: by, amount, el });
+    }
+
+    function setMove(vx, vy) {
+      farmer.vx = vx;
+      farmer.vy = vy;
+      if (vx < 0) farmer.facing = -1;
+      if (vx > 0) farmer.facing = 1;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'w', 'W', 'ц', 'Ц'].includes(e.key)) farmer.vy = -1;
+      if (['ArrowDown', 's', 'S', 'ы', 'Ы'].includes(e.key)) farmer.vy = 1;
+      if (['ArrowLeft', 'a', 'A', 'ф', 'Ф'].includes(e.key)) { farmer.vx = -1; farmer.facing = -1; }
+      if (['ArrowRight', 'd', 'D', 'в', 'В'].includes(e.key)) { farmer.vx = 1; farmer.facing = 1; }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (['ArrowUp', 'w', 'W', 'ц', 'Ц', 'ArrowDown', 's', 'S', 'ы', 'Ы'].includes(e.key)) farmer.vy = 0;
+      if (['ArrowLeft', 'a', 'A', 'ф', 'Ф', 'ArrowRight', 'd', 'D', 'в', 'В'].includes(e.key)) farmer.vx = 0;
+    });
+
+    setInterval(() => {
+      if (farmer.vx !== 0 || farmer.vy !== 0) {
+        farmer.x = Math.max(8, Math.min(92, farmer.x + farmer.vx * 1.1));
+        farmer.y = Math.max(12, Math.min(90, farmer.y + farmer.vy * 1.1));
+      }
+      const farmerEl = document.getElementById('farmer-entity');
+      if (farmerEl) {
+        farmerEl.style.left = farmer.x + '%';
+        farmerEl.style.top = farmer.y + '%';
+        farmerEl.style.transform = `translate(-50%, -50%) scaleX(${farmer.facing})`;
+      }
+
+      const distBarn = Math.hypot(farmer.x - barnPos.x, farmer.y - barnPos.y);
+      const distJeep = Math.hypot(farmer.x - jeepPos.x, farmer.y - jeepPos.y);
+
+      const barnPromptEl = document.getElementById('barn-prompt');
+      if (distBarn < 17) {
+        if (!barnPromptDismissed) barnPromptEl.style.display = 'flex';
+      } else {
+        barnPromptEl.style.display = 'none';
+        barnPromptDismissed = false;
+      }
+
+      const jeepPromptEl = document.getElementById('jeep-prompt');
+      if (distJeep < 17) {
+        if (!jeepPromptDismissed) jeepPromptEl.style.display = 'flex';
+      } else {
+        jeepPromptEl.style.display = 'none';
+        jeepPromptDismissed = false;
+      }
+
+      cows.forEach(c => {
+        const dx = c.tx - c.x;
+        const dy = c.ty - c.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 2) {
+          c.tx = 14 + Math.random() * 72;
+          c.ty = 20 + Math.random() * 65;
+        } else {
+          c.x += (dx / d) * 0.16;
+          c.y += (dy / d) * 0.16;
+          c.facing = dx < 0 ? 1 : -1;
+        }
+        c.el.style.left = c.x + '%';
+        c.el.style.top = c.y + '%';
+        c.el.style.transform = `translate(-50%, -50%) scaleX(${c.facing})`;
+      });
+
+      const maxMilk = getMaxMilk();
+      for (let i = buckets.length - 1; i >= 0; i--) {
+        const b = buckets[i];
+        const dist = Math.hypot(farmer.x - b.x, farmer.y - b.y);
+        if (dist < 11) {
+          if (state.milk >= maxMilk) {
+            if (Date.now() - lastFullWarn > 1400) {
+              spawnFloatingText(farmer.x, farmer.y - 8, 'Рюкзак полон!', '#ffeb3b');
+              lastFullWarn = Date.now();
+            }
+            continue;
+          }
+          const spaceLeft = maxMilk - state.milk;
+          const collected = Math.min(b.amount, spaceLeft);
+          state.milk = +(state.milk + collected).toFixed(1);
+          b.el.remove();
+          buckets.splice(i, 1);
+          spawnFloatingText(farmer.x, farmer.y - 7, `+${collected.toFixed(1)} л`, '#ffffff');
+          updateUI();
+        }
+      }
+    }, 30);
+
+    setInterval(() => {
+      if (cows.length === 0) return;
+      const spawnChance = Math.min(0.95, 0.55 + 0.08 * (state.shop.ventilator || 0));
+      cows.forEach(cow => {
+        if (Math.random() < spawnChance) {
+          spawnMilkBucket(cow);
+        }
+      });
+    }, 2200);
+
+    setInterval(() => {
+      if (state.satiety > 0) {
+        const decayMult = Math.max(0.2, 1 - 0.15 * (state.shop.feeder || 0));
+        state.satiety = Math.max(0, +(state.satiety - 0.5 * decayMult).toFixed(1));
+        cows.forEach(c => c.el.innerHTML = getCowSVG(state.satiety >= 35));
+        updateUI();
+      }
+      saveGame();
+    }, 2500);
+
+    function buyCow() {
+      const cost = getCowCost();
+      if (state.coins >= cost && state.cowsCount < getMaxCows()) {
+        state.coins -= cost;
+        state.cowsCount++;
+        syncCowsOnField();
+        saveGame();
+        updateUI();
+      }
+    }
+
+    function openBarnModal() {
+      document.getElementById('barn-prompt').style.display = 'none';
+      document.getElementById('modal-satiety').textContent = Math.round(state.satiety) + '%';
+      document.getElementById('barn-modal').style.display = 'flex';
+    }
+    function closeBarnModal() {
+      document.getElementById('barn-modal').style.display = 'none';
+      barnPromptDismissed = true;
+    }
+    function dismissBarnPrompt() {
+      document.getElementById('barn-prompt').style.display = 'none';
+      barnPromptDismissed = true;
+    }
+
+    // === КАТАЛОГ ТОВАРОВ (ДЖИП) ===
+    function openShopModal() {
+      document.getElementById('jeep-prompt').style.display = 'none';
+      document.getElementById('shop-modal').style.display = 'flex';
+      renderShopCatalog();
+    }
+    function closeShopModal() {
+      document.getElementById('shop-modal').style.display = 'none';
+      jeepPromptDismissed = true;
+    }
+    function dismissJeepPrompt() {
+      document.getElementById('jeep-prompt').style.display = 'none';
+      jeepPromptDismissed = true;
+    }
+
+    function renderShopCatalog() {
+      const container = document.getElementById('shop-catalog');
+      container.innerHTML = SHOP_ITEMS.map(item => {
+        const level = state.shop[item.id] || 0;
+        if (level >= item.maxLevel) {
+          return `<div class="card"><div class="card-info"><h4>${item.name} (Ур. ${level}/${item.maxLevel})</h4><p>${item.desc}</p></div><button class="btn-action" disabled>Макс.</button></div>`;
+        }
+        const cost = item.baseCost * (level + 1);
+        return `<div class="card"><div class="card-info"><h4>${item.name} (Ур. ${level}/${item.maxLevel})</h4><p>${item.desc}</p></div><button class="btn-action" ${state.coins < cost ? 'disabled' : ''} onclick="buyShopItem('${item.id}')">${cost} 🪙</button></div>`;
+      }).join('');
+    }
+
+    function buyShopItem(id) {
+      const item = SHOP_ITEMS.find(x => x.id === id);
+      if (!item) return;
+      const level = state.shop[id] || 0;
+      if (level >= item.maxLevel) return;
+      const cost = item.baseCost * (level + 1);
+      if (state.coins >= cost) {
+        state.coins -= cost;
+        state.shop[id] = level + 1;
+        saveGame();
+        updateUI();
+        renderShopCatalog();
+      }
+    }
+
+    function buyHay(amount, cost) {
+      if (state.coins >= cost && state.satiety < 100) {
+        state.coins -= cost;
+        state.satiety = Math.min(100, state.satiety + amount);
+        document.getElementById('modal-satiety').textContent = Math.round(state.satiety) + '%';
+        cows.forEach(c => c.el.innerHTML = getCowSVG(state.satiety >= 35));
+        saveGame();
+        updateUI();
+      }
+    }
+
+    function unlockRecipe(id, cost) {
+      if (state.coins >= cost && !state.unlockedRecipes.includes(id)) {
+        state.coins -= cost;
+        state.unlockedRecipes.push(id);
+        saveGame();
+        updateUI();
+      }
+    }
+
+    function craftIceCream(id) {
+      const r = RECIPES.find(x => x.id === id);
+      if (r && state.milk >= r.milkCost) {
+        state.milk = +(state.milk - r.milkCost).toFixed(1);
+        state.stock[id] = (state.stock[id] || 0) + 1;
+        saveGame();
+        updateUI();
+      }
+    }
+
+    function sellMilkBottle() {
+      const size = getBottleSize();
+      const price = size * 5;
+      if (state.milk >= size) {
+        state.milk = +(state.milk - size).toFixed(1);
+        state.coins += price;
+        saveGame();
+        updateUI();
+      }
+    }
+
+    function sellAllIceCream() {
+      let total = 0;
+      const mult = getIceMultiplier();
+      RECIPES.forEach(r => {
+        const count = state.stock[r.id] || 0;
+        if (count > 0) {
+          total += Math.round(count * r.price * mult);
+          state.stock[r.id] = 0;
+        }
+      });
+      if (total > 0) {
+        state.coins += total;
+        saveGame();
+        updateUI();
+      }
+    }
+
+    function upgradeStat(type) {
+      if (type === 'bag') {
+        const cost = 40 * state.bagLevel;
+        if (state.coins >= cost) { state.coins -= cost; state.bagLevel++; }
+      } else if (type === 'ice') {
+        const cost = 75 * state.iceLevel;
+        if (state.coins >= cost) { state.coins -= cost; state.iceLevel++; }
+      } else if (type === 'pen') {
+        const cost = 100 * state.penLevel;
+        if (state.coins >= cost) { state.coins -= cost; state.penLevel++; }
+      }
+      saveGame();
+      updateUI();
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    function updateUI() {
+      const maxMilk = getMaxMilk();
+      const maxCows = getMaxCows();
+      const pct = Math.min(100, Math.round((state.milk / maxMilk) * 100));
+
+      document.getElementById('ui-coins').textContent = `${state.coins} 🪙`;
+      document.getElementById('ui-milk').textContent = `${state.milk.toFixed(1)} / ${maxMilk} л`;
+      document.getElementById('ui-cows').textContent = `${state.cowsCount} / ${maxCows}`;
+      document.getElementById('ui-yield').textContent = `Удой: +${getMilkYieldPerSec()} л/сек`;
+
+      const sat = Math.round(state.satiety);
+      document.getElementById('ui-satiety-text').textContent = `${sat}%`;
+      const satBar = document.getElementById('ui-satiety-bar');
+      satBar.style.width = `${sat}%`;
+      satBar.style.background = sat >= 35 ? '#4caf50' : '#e53935';
+
+      document.getElementById('ui-backpack-pct').textContent = `Рюкзак: ${pct}%`;
+
+      const cowBtn = document.getElementById('btn-buy-cow');
+      const cowCost = getCowCost();
+      if (state.cowsCount >= maxCows) {
+        cowBtn.textContent = 'Загон полон (улучшите в Прокачке)';
+        cowBtn.disabled = true;
+      } else {
+        cowBtn.textContent = `+ Купить корову (${cowCost} 🪙)`;
+        cowBtn.disabled = state.coins < cowCost;
+      }
+
+      const iceContainer = document.getElementById('tab-icecream');
+      iceContainer.innerHTML = RECIPES.map(r => {
+        const unlocked = state.unlockedRecipes.includes(r.id);
+        const finalPrice = Math.round(r.price * getIceMultiplier());
+        if (!unlocked) {
+          return `<div class="card"><div class="card-info"><h4>${r.name}</h4><p>Новый вкус • Расход: ${r.milkCost} л • Продажа: ${finalPrice} 🪙</p></div><button class="btn-action" ${state.coins < r.unlockCost ? 'disabled' : ''} onclick="unlockRecipe('${r.id}', ${r.unlockCost})">Открыть (${r.unlockCost} 🪙)</button></div>`;
+        }
+        return `<div class="card"><div class="card-info"><h4>${r.name} (В наличии: ${state.stock[r.id] || 0})</h4><p>Нужно: <b>${r.milkCost} л</b> молока • Цена: <b>${finalPrice} 🪙</b></p></div><button class="btn-action" ${state.milk < r.milkCost ? 'disabled' : ''} onclick="craftIceCream('${r.id}')">Сделать</button></div>`;
+      }).join('');
+
+      const bSize = getBottleSize();
+      const bPrice = bSize * 5;
+      let iceStockCount = 0;
+      let iceTotalValue = 0;
+      RECIPES.forEach(r => {
+        const cnt = state.stock[r.id] || 0;
+        iceStockCount += cnt;
+        iceTotalValue += Math.round(cnt * r.price * getIceMultiplier());
+      });
+
+      document.getElementById('tab-shop').innerHTML = `<div class="card"><div class="card-info"><h4>Свежее молоко в бутылках</h4><p>Бутылка: <b>${bSize} л</b> • Цена: <b>${bPrice} 🪙</b></p></div><button class="btn-action" ${state.milk < bSize ? 'disabled' : ''} onclick="sellMilkBottle()">${state.milk < bSize ? 'Мало молока' : `Продать (+${bPrice} 🪙)`}</button></div><div class="card"><div class="card-info"><h4>Склад мороженого (${iceStockCount} шт.)</h4><p>${iceStockCount > 0 ? `Готово к продаже на сумму ${iceTotalValue} 🪙` : 'Пока пусто — приготовьте мороженое'}</p></div><button class="btn-action" ${iceStockCount === 0 ? 'disabled' : ''} onclick="sellAllIceCream()">${iceStockCount === 0 ? 'Нет товара' : `Продать всё (+${iceTotalValue} 🪙)`}</button></div>`;
+
+      const bagCost = 40 * state.bagLevel;
+      const iceCost = 75 * state.iceLevel;
+      const penCost = 100 * state.penLevel;
+      document.getElementById('tab-upgrades').innerHTML = `<div class="card"><div class="card-info"><h4>Размер рюкзака и бутылок (Ур. ${state.bagLevel})</h4><p>Рюкзак +10 л, бутылка +1 л</p></div><button class="btn-action" ${state.coins < bagCost ? 'disabled' : ''} onclick="upgradeStat('bag')">${bagCost} 🪙</button></div><div class="card"><div class="card-info"><h4>Размер порции мороженого (Ур. ${state.iceLevel})</h4><p>Множитель цены: <b>x${getIceMultiplier().toFixed(2)}</b></p></div><button class="btn-action" ${state.coins < iceCost ? 'disabled' : ''} onclick="upgradeStat('ice')">${iceCost} 🪙</button></div><div class="card"><div class="card-info"><h4>Расширение загона (Ур. ${state.penLevel})</h4><p>Макс. коров: <b>${maxCows + 3}</b></p></div><button class="btn-action" ${state.coins < penCost ? 'disabled' : ''} onclick="upgradeStat('pen')">${penCost} 🪙</button></div>`;
+    }
+
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    initFieldObjects();
+    updateUI();
+  </script>
+</body>
+</html>
